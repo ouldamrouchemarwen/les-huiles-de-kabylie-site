@@ -147,6 +147,11 @@ p{margin:0 0 1em;}
   gap:28px;
   align-items:center;
 }
+/* Les images sont enveloppees dans <picture> pour servir du WebP avec repli PNG.
+   display:contents supprime la boite du wrapper : l'<img> reste l'enfant direct
+   de la grille, donc les regles d'ordre (.story-grid .story-img{order:2}) et
+   .hero-img continuent de s'appliquer telles quelles. */
+picture{display:contents;}
 .specs-img,.story-img{border-radius:var(--radius);box-shadow:var(--shadow);}
 .specs-list{list-style:none;padding:0;margin:0 0 1.5em;}
 .specs-list li{
