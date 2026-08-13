@@ -145,9 +145,21 @@
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    }).catch(function (err) {
-      console.warn("[Meta CAPI] envoi échoué :", err);
-    });
+    })
+      .then(function (res) {
+        // fetch ne rejette pas sur un statut 4xx/5xx : on lit la réponse
+        // pour que les refus de Meta soient visibles dans la console.
+        return res.json().then(function (data) {
+          if (!res.ok) {
+            console.warn("[Meta CAPI] " + eventName + " refusé (" + res.status + ") :", data);
+          } else {
+            console.log("[Meta CAPI] " + eventName + " accepté :", data);
+          }
+        });
+      })
+      .catch(function (err) {
+        console.warn("[Meta CAPI] envoi échoué :", err);
+      });
   }
 
   /* ---------- Panier abandonné (capturé dès la saisie du téléphone) ---------- */

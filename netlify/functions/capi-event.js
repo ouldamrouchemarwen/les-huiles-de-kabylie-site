@@ -3,10 +3,14 @@
 // entièrement côté serveur — jamais exposés au navigateur.
 //
 // Variables d'environnement requises (Netlify > Site configuration > Environment variables) :
-//   META_PIXEL_ID            id du pixel Meta (ex: 820169184496775)
+//   META_PIXEL_ID            id du pixel Meta — ici 1282222240518722
 //   META_CAPI_ACCESS_TOKEN   System User Access Token généré dans Meta Events Manager
-//   META_TEST_EVENT_CODE     (optionnel) code de test pour l'onglet "Test Events"
-//   ALLOWED_ORIGIN            (optionnel) origine autorisée en CORS, ex: https://leshuilesdekabylie.netlify.app
+//   META_TEST_EVENT_CODE     (optionnel) code de test de l'onglet "Événements de test".
+//                            Sans lui, les événements serveur partent en production
+//                            et n'apparaissent PAS dans l'onglet de test.
+//                            Ce code change à chaque nouvelle session de test Meta.
+//   ALLOWED_ORIGIN           (optionnel) origine autorisée en CORS,
+//                            ici https://les-huiles-de-kabylie.netlify.app
 
 const crypto = require("crypto");
 
@@ -83,8 +87,18 @@ exports.handler = async function (event) {
   if (ln) userData.ln = [ln];
   if (ct) userData.ct = [ct];
   if (country) userData.country = [country];
-  if (payload.clientIp) userData.client_ip_address = payload.clientIp;
-  if (payload.clientUserAgent) userData.client_user_agent = payload.clientUserAgent;
+  // L'IP ne peut pas venir du navigateur : on la lit sur la requête entrante.
+  var reqHeaders = event.headers || {};
+  var clientIp =
+    reqHeaders["x-nf-client-connection-ip"] ||
+    String(reqHeaders["x-forwarded-for"] || "").split(",")[0].trim() ||
+    reqHeaders["client-ip"] ||
+    "";
+
+  if (clientIp) userData.client_ip_address = clientIp;
+  if (payload.clientUserAgent || reqHeaders["user-agent"]) {
+    userData.client_user_agent = payload.clientUserAgent || reqHeaders["user-agent"];
+  }
   if (payload.fbp) userData.fbp = payload.fbp;
   if (payload.fbc) userData.fbc = payload.fbc;
 
