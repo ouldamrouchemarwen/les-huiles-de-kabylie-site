@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard — Les Huiles de Kabylie</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<header class="admin-header">
+  <div class="brand">Les Huiles <span>de Kabylie</span> — Dashboard</div>
+  <div class="header-actions">
+    <span id="userEmail"></span>
+    <button type="button" id="logoutBtn">Déconnexion</button>
+  </div>
+</header>
+
+<main class="admin-main">
+
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card"><div class="kpi-value" id="kpiTotal">—</div><div class="kpi-label">Commandes</div></div>
+    <div class="kpi-card"><div class="kpi-value" id="kpiEnAttente">—</div><div class="kpi-label">En attente</div></div>
+    <div class="kpi-card"><div class="kpi-value" id="kpiConfirmee">—</div><div class="kpi-label">Confirmées</div></div>
+    <div class="kpi-card"><div class="kpi-value" id="kpiEnLivraison">—</div><div class="kpi-label">En livraison</div></div>
+    <div class="kpi-card"><div class="kpi-value" id="kpiLivree">—</div><div class="kpi-label">Livrées</div></div>
+    <div class="kpi-card"><div class="kpi-value" id="kpiCA">—</div><div class="kpi-label">CA encaissé (DA)</div></div>
+  </div>
+
+  <section class="panel">
+    <h2>Stock — Huile de pépins de figue de Barbarie 30ML</h2>
+    <div class="stock-row">
+      <div>
+        <div class="stock-value" id="stockValue">—</div>
+        <div style="font-size:.78rem;color:#6b6f5f;">unités disponibles</div>
+      </div>
+      <label for="stockInput" style="font-size:.85rem;">Nouvelle quantité :</label>
+      <input type="number" id="stockInput" min="0" step="1">
+      <button type="button" id="saveStockBtn">Mettre à jour</button>
+      <span style="font-size:.78rem;color:#6b6f5f;">Le stock est déduit automatiquement quand une commande passe en « Confirmée », et recrédité si elle est ensuite Annulée ou Retournée.</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>
+      Commandes
+      <span id="ordersCount" style="font-size:.8rem;font-weight:400;color:#6b6f5f;"></span>
+    </h2>
+    <div class="toolbar">
+      <div class="status-tabs" id="statusTabs">
+        <button type="button" class="status-tab active" data-status="all">Toutes</button>
+        <button type="button" class="status-tab" data-status="en_attente">En attente</button>
+        <button type="button" class="status-tab" data-status="confirmee">Confirmée</button>
+        <button type="button" class="status-tab" data-status="en_livraison">En livraison</button>
+        <button type="button" class="status-tab" data-status="livree">Livrée</button>
+        <button type="button" class="status-tab" data-status="annulee">Annulée</button>
+        <button type="button" class="status-tab" data-status="retour">Retour</button>
+      </div>
+      <input type="search" id="searchInput" placeholder="Rechercher : nom, téléphone, wilaya…">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Client</th>
+            <th>Téléphone</th>
+            <th>Wilaya / Commune</th>
+            <th>Livraison</th>
+            <th>Total</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTableBody">
+          <tr><td colspan="7" class="empty-state">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>
+      Paniers abandonnés
+      <button type="button" id="refreshCartsBtn" style="font-size:.78rem;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:var(--cream);cursor:pointer;">Actualiser</button>
+    </h2>
+    <div id="abandonedCartsList">
+      <p class="empty-state">Chargement…</p>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabaseClient.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
