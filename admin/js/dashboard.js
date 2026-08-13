@@ -91,7 +91,10 @@
         fullName: order.full_name,
         phone: order.phone,
         wilaya: order.wilaya,
-        value: order.total,
+        // Valeur produit seule : les frais de livraison sont reverses au
+        // transporteur, les inclure gonflerait le ROAS et fausserait
+        // l'apprentissage de l'algorithme Meta.
+        value: (Number(order.product_price) || 0) * (Number(order.quantity) || 1),
         currency: "DZD",
         eventSourceUrl: order.event_source_url || window.location.origin,
         fbp: order.fbp,

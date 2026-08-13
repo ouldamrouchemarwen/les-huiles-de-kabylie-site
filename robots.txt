@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /merci.html
+
+Sitemap: https://les-huiles-de-kabylie.netlify.app/sitemap.xml

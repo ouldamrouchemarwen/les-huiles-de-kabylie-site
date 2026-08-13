@@ -455,7 +455,8 @@
       fullName: data.fullName,
       phone: data.phone,
       wilaya: data.wilaya,
-      value: data.total,
+      // Valeur produit seule, hors frais de livraison : voir dashboard.js
+      value: data.productPrice,
     });
   }
 
