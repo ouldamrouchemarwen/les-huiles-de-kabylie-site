@@ -98,8 +98,18 @@
         fbc: order.fbc,
       }),
     })
-      .then(function () {
-        return eventId;
+      .then(function (res) {
+        // fetch ne rejette pas sur un statut 4xx/5xx. Sans cette lecture, un refus
+        // de Meta (token expire, charge invalide) passait pour un succes : la
+        // commande etait marquee "envoyee" et l'evenement perdu definitivement.
+        return res.json().then(function (data) {
+          if (!res.ok) {
+            console.warn("[Meta CAPI] Purchase refuse (" + res.status + ") :", data);
+            return null;
+          }
+          console.log("[Meta CAPI] Purchase accepte :", data);
+          return eventId;
+        });
       })
       .catch(function (err) {
         console.warn("[Meta CAPI] Purchase échoué :", err);
@@ -422,6 +432,8 @@
       await adjustStock(stockDelta);
     }
 
+    var capiFailed = false;
+
     if (newStatus === "confirmee" && !order.purchase_event_sent) {
       var eventId = await sendPurchaseCapiEvent(order);
       if (eventId) {
@@ -431,11 +443,23 @@
           .eq("id", orderId);
         order.purchase_event_sent = true;
         order.purchase_event_id = eventId;
+      } else {
+        // La commande reste marquee non envoyee : elle pourra etre reessayee.
+        capiFailed = true;
       }
     }
 
     renderKPIs();
-    showToast("Commande de " + order.full_name + " → " + STATUS_LABELS[newStatus]);
+
+    if (capiFailed) {
+      showToast(
+        "Statut mis à jour, mais Meta a refusé l'événement Purchase. " +
+          "Repassez la commande par un autre statut puis en « Confirmée » pour réessayer.",
+        true
+      );
+    } else {
+      showToast("Commande de " + order.full_name + " → " + STATUS_LABELS[newStatus]);
+    }
   }
 
   function initFilters() {
