@@ -271,7 +271,39 @@ tbody tr:hover{background:var(--cream);}
 .toast.visible{opacity:1;transform:translateY(0);}
 .toast.error{background:var(--red);}
 
+/* ---------- Sélection multiple ---------- */
+.col-check{width:38px;text-align:center;}
+.col-check input{width:17px;height:17px;cursor:pointer;accent-color:var(--olive);}
+
+.bulk-bar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:0 0 12px;
+  padding:10px 14px;
+  background:var(--amber-bg);
+  border:1px solid var(--amber);
+  border-radius:var(--radius);
+}
+.bulk-count{font-size:.85rem;font-weight:600;margin-right:auto;}
+.bulk-delete,.bulk-clear{
+  font-family:inherit;
+  font-size:.8rem;
+  font-weight:600;
+  padding:8px 14px;
+  border-radius:7px;
+  cursor:pointer;
+  min-height:38px;
+}
+.bulk-delete{background:var(--red);color:#fff;border:1px solid var(--red);}
+.bulk-delete:hover{filter:brightness(.93);}
+.bulk-delete:disabled{opacity:.6;cursor:default;}
+.bulk-clear{background:var(--white);border:1px solid var(--line);color:var(--ink);}
+.bulk-clear:hover{background:var(--cream-dark);}
+
 @media (max-width:640px){
   .admin-main{padding:16px 12px 50px;}
   .panel{padding:14px;}
+  .bulk-count{width:100%;margin-bottom:4px;}
 }

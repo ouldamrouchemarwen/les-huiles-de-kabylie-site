@@ -59,10 +59,16 @@
       </div>
       <input type="search" id="searchInput" placeholder="Rechercher : nom, téléphone, wilaya…">
     </div>
+    <div class="bulk-bar" id="bulkBar" hidden>
+      <span class="bulk-count" id="bulkCount">0 commande sélectionnée</span>
+      <button type="button" id="bulkDeleteBtn" class="bulk-delete">Supprimer définitivement</button>
+      <button type="button" id="bulkClearBtn" class="bulk-clear">Annuler la sélection</button>
+    </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
+            <th class="col-check"><input type="checkbox" id="selectAll" aria-label="Tout sélectionner"></th>
             <th>Date</th>
             <th>Client</th>
             <th>Téléphone</th>
@@ -73,7 +79,7 @@
           </tr>
         </thead>
         <tbody id="ordersTableBody">
-          <tr><td colspan="7" class="empty-state">Chargement…</td></tr>
+          <tr><td colspan="8" class="empty-state">Chargement…</td></tr>
         </tbody>
       </table>
     </div>

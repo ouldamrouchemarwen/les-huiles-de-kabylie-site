@@ -17,6 +17,9 @@
   var currentStatusFilter = "all";
   var searchQuery = "";
   var toastTimer = null;
+  // Identifiants des commandes cochées. Vidé dès qu'on change de filtre ou de
+  // recherche : on ne doit jamais pouvoir supprimer une ligne qu'on ne voit pas.
+  var selectedIds = new Set();
 
   /* ---------- Utils ---------- */
 
@@ -201,7 +204,9 @@
     document.getElementById("ordersCount").textContent = filtered.length + " commande(s)";
 
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Aucune commande.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucune commande.</td></tr>';
+      syncSelectAll();
+      updateBulkBar();
       return;
     }
 
@@ -214,6 +219,8 @@
       }).join("");
 
       tr.innerHTML =
+        '<td class="col-check"><input type="checkbox" class="row-check" data-order-id="' + o.id + '"' +
+          (selectedIds.has(o.id) ? " checked" : "") + ' aria-label="Sélectionner cette commande"></td>' +
         "<td>" + formatDate(o.created_at) + "</td>" +
         "<td>" + escapeHtml(o.full_name) + "</td>" +
         '<td><a href="tel:' + escapeHtml(o.phone) + '">' + escapeHtml(o.phone) + "</a></td>" +
@@ -228,6 +235,145 @@
     tbody.querySelectorAll(".status-select").forEach(function (select) {
       select.addEventListener("change", onStatusChange);
     });
+
+    tbody.querySelectorAll(".row-check").forEach(function (box) {
+      box.addEventListener("change", function () {
+        if (box.checked) selectedIds.add(box.dataset.orderId);
+        else selectedIds.delete(box.dataset.orderId);
+        syncSelectAll();
+        updateBulkBar();
+      });
+    });
+
+    syncSelectAll();
+    updateBulkBar();
+  }
+
+  /* ---------- Sélection multiple et suppression ---------- */
+
+  function updateBulkBar() {
+    var bar = document.getElementById("bulkBar");
+    if (!bar) return;
+    var count = selectedIds.size;
+    bar.hidden = count === 0;
+    document.getElementById("bulkCount").textContent =
+      count + (count > 1 ? " commandes sélectionnées" : " commande sélectionnée");
+  }
+
+  // Case d'en-tête : cochée si tout est coché, indéterminée si sélection partielle.
+  function syncSelectAll() {
+    var master = document.getElementById("selectAll");
+    if (!master) return;
+    var boxes = document.querySelectorAll(".row-check");
+    var checked = 0;
+    boxes.forEach(function (b) {
+      if (b.checked) checked++;
+    });
+    master.checked = boxes.length > 0 && checked === boxes.length;
+    master.indeterminate = checked > 0 && checked < boxes.length;
+  }
+
+  function clearSelection() {
+    selectedIds.clear();
+    document.querySelectorAll(".row-check").forEach(function (b) {
+      b.checked = false;
+    });
+    syncSelectAll();
+    updateBulkBar();
+  }
+
+  // Relit le stock en base avant d'écrire : la valeur gardée en mémoire peut être
+  // périmée si le dashboard est ouvert ailleurs en même temps.
+  async function restoreStock(units) {
+    var { data, error } = await window.sbClient
+      .from("product_stock")
+      .select("stock_quantity")
+      .eq("id", 1)
+      .single();
+
+    if (error) {
+      showToast("Commandes supprimées, mais le stock n'a pas pu être recrédité.", true);
+      return;
+    }
+
+    var res = await window.sbClient
+      .from("product_stock")
+      .update({ stock_quantity: (data.stock_quantity || 0) + units })
+      .eq("id", 1);
+
+    if (res.error) {
+      showToast("Commandes supprimées, mais le stock n'a pas pu être recrédité.", true);
+      return;
+    }
+
+    await loadStock();
+  }
+
+  async function deleteSelectedOrders() {
+    var ids = Array.from(selectedIds);
+    if (!ids.length) return;
+
+    var concerned = allOrders.filter(function (o) {
+      return selectedIds.has(o.id);
+    });
+
+    // Une commande confirmée a déjà été déduite du stock : la supprimer sans
+    // recréditer fausserait durablement l'inventaire.
+    var unitsToRestore = concerned.reduce(function (sum, o) {
+      return sum + (o.stock_deducted ? o.quantity || 0 : 0);
+    }, 0);
+
+    var message =
+      "Supprimer définitivement " + ids.length + " commande(s) ?\n\n" +
+      "Cette action est irréversible.\n" +
+      (unitsToRestore > 0 ? unitsToRestore + " unité(s) seront recréditées au stock.\n" : "") +
+      "Les événements déjà envoyés à Meta ne seront pas annulés.";
+
+    if (!window.confirm(message)) return;
+
+    var btn = document.getElementById("bulkDeleteBtn");
+    if (btn) btn.disabled = true;
+
+    var { error } = await window.sbClient.from("orders").delete().in("id", ids);
+
+    if (error) {
+      showToast("Échec de la suppression : " + error.message, true);
+      if (btn) btn.disabled = false;
+      return;
+    }
+
+    if (unitsToRestore > 0) await restoreStock(unitsToRestore);
+
+    selectedIds.clear();
+    if (btn) btn.disabled = false;
+
+    await loadOrders();
+    showToast(ids.length + " commande(s) supprimée(s).");
+  }
+
+  function initBulkActions() {
+    var master = document.getElementById("selectAll");
+    if (master) {
+      master.addEventListener("change", function () {
+        var check = master.checked;
+        // Ne concerne que les lignes actuellement affichées.
+        getFilteredOrders().forEach(function (o) {
+          if (check) selectedIds.add(o.id);
+          else selectedIds.delete(o.id);
+        });
+        document.querySelectorAll(".row-check").forEach(function (b) {
+          b.checked = check;
+        });
+        syncSelectAll();
+        updateBulkBar();
+      });
+    }
+
+    var clearBtn = document.getElementById("bulkClearBtn");
+    if (clearBtn) clearBtn.addEventListener("click", clearSelection);
+
+    var deleteBtn = document.getElementById("bulkDeleteBtn");
+    if (deleteBtn) deleteBtn.addEventListener("click", deleteSelectedOrders);
   }
 
   function escapeHtml(str) {
@@ -301,6 +447,7 @@
       });
       btn.classList.add("active");
       currentStatusFilter = btn.dataset.status;
+      clearSelection();
       renderOrders();
     });
 
@@ -310,6 +457,7 @@
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(function () {
         searchQuery = searchInput.value;
+        clearSelection();
         renderOrders();
       }, 200);
     });
@@ -365,6 +513,7 @@
 
     initLogout();
     initFilters();
+    initBulkActions();
     initStockPanel();
     initAbandonedCartsPanel();
 
