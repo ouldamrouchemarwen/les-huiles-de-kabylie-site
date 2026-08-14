@@ -187,6 +187,11 @@ create policy "authenticated full access stock"
 
 -- ============================================================================
 -- Fin du script.
+--
+-- IMPORTANT : les tables du suivi financier (costs, ad_spend) et la colonne
+-- orders.return_fee vivent dans migration-finances.sql, à exécuter également.
+-- Elles ne sont pas dupliquées ici pour éviter que les deux fichiers divergent.
+--
 -- Prochaine étape : Authentication > Users > Add user, pour créer le compte
 -- admin qui se connectera sur /admin (voir SETUP.md).
 -- ============================================================================

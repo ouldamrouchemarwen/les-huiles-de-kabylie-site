@@ -302,8 +302,110 @@ tbody tr:hover{background:var(--cream);}
 .bulk-clear{background:var(--white);border:1px solid var(--line);color:var(--ink);}
 .bulk-clear:hover{background:var(--cream-dark);}
 
+/* ---------- Entonnoir ---------- */
+.period-select{
+  font-family:inherit;
+  font-size:.8rem;
+  font-weight:400;
+  padding:5px 8px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:var(--cream);
+  cursor:pointer;
+}
+
+.funnel{display:flex;flex-direction:column;gap:8px;}
+.funnel-step{position:relative;border-radius:8px;overflow:hidden;background:var(--cream-dark);min-height:52px;}
+.funnel-bar{
+  position:absolute;
+  top:0;left:0;bottom:0;
+  background:linear-gradient(90deg,var(--olive),var(--olive-dark));
+  opacity:.16;
+}
+.funnel-text{position:relative;padding:10px 14px;font-size:.9rem;}
+.funnel-text strong{font-size:1.25rem;margin-right:6px;}
+.funnel-text small{display:block;font-size:.76rem;color:#6b6f5f;margin-top:2px;}
+
+/* ---------- Finances ---------- */
+.fin-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:10px;
+}
+.fin-card{
+  background:var(--cream-dark);
+  border-radius:var(--radius);
+  padding:12px 14px;
+}
+.fin-value{font-size:1.15rem;font-weight:700;}
+.fin-label{font-size:.76rem;color:#6b6f5f;margin-top:3px;}
+.fin-card-strong{background:var(--green-bg);border:1px solid var(--green);}
+.fin-card-strong .fin-value{color:var(--green);}
+.fin-card-negative{background:var(--red-bg);border-color:var(--red);}
+.fin-card-negative .fin-value{color:var(--red);}
+
+.fin-verdict{
+  margin:12px 0 0;
+  padding:10px 14px;
+  border-radius:var(--radius);
+  font-size:.86rem;
+  line-height:1.5;
+}
+.fin-verdict-ok{background:var(--green-bg);border:1px solid var(--green);}
+.fin-verdict-alert{background:var(--red-bg);border:1px solid var(--red);}
+
+.fin-details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;}
+.fin-details summary{cursor:pointer;font-size:.85rem;font-weight:600;padding:4px 0;}
+.fin-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:10px 0;}
+.fin-form label{display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:#6b6f5f;}
+.fin-form input{
+  font-family:inherit;
+  font-size:.88rem;
+  padding:7px 9px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:var(--white);
+  width:130px;
+}
+.fin-form button{
+  font-family:inherit;
+  font-size:.8rem;
+  font-weight:600;
+  padding:8px 16px;
+  border-radius:7px;
+  border:1px solid var(--olive);
+  background:var(--olive);
+  color:#fff;
+  cursor:pointer;
+  min-height:38px;
+}
+.fin-costs input{width:110px;}
+.fin-note{font-size:.78rem;color:#6b6f5f;margin:6px 0 0;}
+
+.ad-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:7px 0;
+  border-top:1px solid var(--line);
+  font-size:.83rem;
+}
+.ad-delete{
+  font-family:inherit;
+  font-size:.75rem;
+  padding:5px 10px;
+  border-radius:6px;
+  border:1px solid var(--line);
+  background:var(--white);
+  color:var(--red);
+  cursor:pointer;
+}
+
 @media (max-width:640px){
   .admin-main{padding:16px 12px 50px;}
   .panel{padding:14px;}
   .bulk-count{width:100%;margin-bottom:4px;}
+  .fin-form input{width:100%;}
+  .fin-form label{width:100%;}
 }

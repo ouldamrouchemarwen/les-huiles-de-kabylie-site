@@ -25,8 +25,58 @@
     <div class="kpi-card"><div class="kpi-value" id="kpiConfirmee">—</div><div class="kpi-label">Confirmées</div></div>
     <div class="kpi-card"><div class="kpi-value" id="kpiEnLivraison">—</div><div class="kpi-label">En livraison</div></div>
     <div class="kpi-card"><div class="kpi-value" id="kpiLivree">—</div><div class="kpi-label">Livrées</div></div>
-    <div class="kpi-card"><div class="kpi-value" id="kpiCA">—</div><div class="kpi-label">CA encaissé (DA)</div></div>
+    <div class="kpi-card"><div class="kpi-value" id="kpiCA">—</div><div class="kpi-label">Recette produit (livrées)</div></div>
   </div>
+
+  <section class="panel">
+    <h2>
+      Entonnoir
+      <select id="periodSelect" class="period-select">
+        <option value="7">7 derniers jours</option>
+        <option value="30">30 derniers jours</option>
+        <option value="all" selected>Depuis le début</option>
+      </select>
+    </h2>
+    <div class="funnel" id="funnel">
+      <p class="empty-state">Chargement…</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Finances</h2>
+    <div class="fin-grid" id="finGrid">
+      <p class="empty-state">Chargement…</p>
+    </div>
+    <p class="fin-verdict" id="finVerdict" hidden></p>
+
+    <details class="fin-details">
+      <summary>Dépenses publicitaires</summary>
+      <form class="fin-form" id="adSpendForm">
+        <label>Du <input type="date" id="adStart" required></label>
+        <label>au <input type="date" id="adEnd" required></label>
+        <label>Montant $ <input type="number" id="adUsd" min="0" step="0.01" required></label>
+        <label>Taux DA/$ <input type="number" id="adRate" min="1" step="1" value="360" required></label>
+        <button type="submit">Enregistrer</button>
+      </form>
+      <div id="adSpendList"></div>
+    </details>
+
+    <details class="fin-details">
+      <summary>Coûts de revient</summary>
+      <form class="fin-form fin-costs" id="costsForm">
+        <label>Huile (DA/litre) <input type="number" id="cOil" min="0" step="1"></label>
+        <label>Contenance (ml) <input type="number" id="cVol" min="1" step="1"></label>
+        <label>Flacon <input type="number" id="cBottle" min="0" step="1"></label>
+        <label>Étiquette flacon <input type="number" id="cBottleLabel" min="0" step="1"></label>
+        <label>Emballage <input type="number" id="cPack" min="0" step="1"></label>
+        <label>Étiquette emballage <input type="number" id="cPackLabel" min="0" step="1"></label>
+        <label>Papier bulle <input type="number" id="cWrap" min="0" step="1"></label>
+        <label>Emballage livraison <input type="number" id="cBox" min="0" step="1"></label>
+        <button type="submit">Mettre à jour</button>
+      </form>
+      <p class="fin-note" id="costsSummary"></p>
+    </details>
+  </section>
 
   <section class="panel">
     <h2>Stock — Huile de pépins de figue de Barbarie 30ML</h2>
